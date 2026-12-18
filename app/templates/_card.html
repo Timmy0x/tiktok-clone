@@ -1,27 +1,30 @@
-<article class="card" data-id="{{ v.id }}" data-src="{{ v.url }}"
-         data-liked="{{ 'true' if v.liked else 'false' }}"
-         data-following="{{ 'true' if v.following else 'false' }}">
+{# Renders one feed card. Also rendered with v = none as the blank shell
+   that feed.js clones for paged-in cards, so every hook below must exist
+   even when there is no video yet. #}
+<article class="card"
+         data-id="{{ v.id if v else '' }}"
+         data-src="{{ v.url if v else '' }}"
+         data-liked="{{ 'true' if v and v.liked else 'false' }}"
+         data-following="{{ 'true' if v and v.following else 'false' }}">
   <video class="card-video" muted loop playsinline preload="none"
-         {% if v.thumb %}poster="{{ v.thumb }}"{% endif %}
-         aria-label="Video by {{ v.author.username }}"></video>
+         {% if v and v.thumb %}poster="{{ v.thumb }}"{% endif %}
+         aria-label="Video{% if v %} by {{ v.author.username }}{% endif %}"></video>
 
   <div class="progress"><i></i></div>
 
   <div class="overlay">
-    <a class="author" href="{{ url_for('users.profile', username=v.author.username) }}">
-      @{{ v.author.username }}
-    </a>
-    {% if v.caption %}<p class="caption">{{ v.caption }}</p>{% endif %}
-    <div class="meta">{{ v.views }} views{% if v.source == 'rss3' %} · via RSS3{% endif %}</div>
+    <a class="author" href="{% if v %}{{ url_for('users.profile', username=v.author.username) }}{% else %}#{% endif %}">{% if v %}@{{ v.author.username }}{% endif %}</a>
+    <p class="caption">{% if v and v.caption %}{{ v.caption }}{% endif %}</p>
+    <div class="meta">{% if v %}{{ v.views }} views{% if v.source == 'rss3' %} · via RSS3{% endif %}{% endif %}</div>
   </div>
 
   <div class="rail">
-    <button class="act act-like {{ 'on' if v.liked }}" data-act="like"
-            aria-label="Like" aria-pressed="{{ 'true' if v.liked else 'false' }}">
-      <span class="glyph">♥</span><span class="count">{{ v.likes }}</span>
+    <button class="act act-like{{ ' on' if v and v.liked }}" data-act="like"
+            aria-label="Like" aria-pressed="{{ 'true' if v and v.liked else 'false' }}">
+      <span class="glyph">♥</span><span class="count">{% if v %}{{ v.likes }}{% endif %}</span>
     </button>
     <button class="act" data-act="comment" aria-label="Comments">
-      <span class="glyph">💬</span><span class="count">{{ v.comments }}</span>
+      <span class="glyph">💬</span><span class="count">{% if v %}{{ v.comments }}{% endif %}</span>
     </button>
     <button class="act" data-act="share" aria-label="Share">
       <span class="glyph">↗</span><span class="count">Share</span>
