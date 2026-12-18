@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ q or 'Search' }} · Loop{% endblock %}
+{% block content %}
+<h1 class="page-title">{% if q %}Results for “{{ q }}”{% else %}Search{% endif %}</h1>
+
+{% if people %}
+  <h2 class="section-title">People</h2>
+  <ul class="people">
+    {% for p in people %}
+      <li>
+        <a href="{{ url_for('users.profile', username=p.username) }}">
+          <span class="avatar">{{ (p.display_name or p.username)[0] | upper }}</span>
+          <span>
+            <strong>@{{ p.username }}</strong>
+            <small>{{ p.followers }} followers</small>
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if videos %}
+  <h2 class="section-title">Videos</h2>
+  <div class="grid">
+    {% for v in videos %}
+      <a class="grid-item" href="{{ url_for('videos.watch', video_id=v.id) }}">
+        {% if v.thumb_path %}
+          <img src="{{ url_for('videos.media', filename='thumbs/' ~ v.thumb_path) }}" alt="" loading="lazy">
+        {% else %}
+          <div class="grid-fallback">{{ v.caption[:60] or 'Video' }}</div>
+        {% endif %}
+        <span class="grid-views">▶ {{ v.views }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% elif q %}
+  <p class="empty-inline">Nothing matched that.</p>
+{% endif %}
+{% endblock %}

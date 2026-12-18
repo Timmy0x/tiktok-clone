@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Moderation · Loop{% endblock %}
+{% block content %}
+<h1 class="page-title">Moderation</h1>
+
+<ul class="stats">
+  <li><strong>{{ counts.live_videos }}</strong> live videos</li>
+  <li><strong>{{ counts.hidden_videos }}</strong> hidden</li>
+  <li><strong>{{ counts.users }}</strong> users</li>
+  <li><strong>{{ counts.open_reports }}</strong> open reports</li>
+</ul>
+
+<form method="post" action="{{ url_for('admin.run_ingest') }}" class="inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn btn-ghost" type="submit">Import from RSS3</button>
+</form>
+
+<h2 class="section-title">Open reports</h2>
+{% if reports %}
+  <table class="table">
+    <thead><tr><th>Video</th><th>Reason</th><th>Reporter</th><th>When</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for r in reports %}
+        <tr>
+          <td>
+            {% if r.video_id %}
+              <a href="{{ url_for('videos.watch', video_id=r.video_id) }}">#{{ r.video_id }}</a>
+              <small>{{ (r.caption or '')[:40] }}</small>
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ r.reason }}</td>
+          <td>{{ r.reporter or '—' }}</td>
+          <td>{{ r.created_at }}</td>
+          <td class="actions">
+            {% if r.video_id %}
+              <form method="post" action="{{ url_for('admin.moderate_video', video_id=r.video_id, action='hide') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-small" type="submit">Hide</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.moderate_video', video_id=r.video_id, action='restore') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-small" type="submit">Restore</button>
+              </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('admin.dismiss', report_id=r.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn btn-small btn-ghost" type="submit">Dismiss</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="empty-inline">Queue is clear.</p>
+{% endif %}
+{% endblock %}

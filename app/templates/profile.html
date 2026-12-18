@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}@{{ profile.username }} · Loop{% endblock %}
+{% block content %}
+<header class="profile-head">
+  <div class="avatar avatar-lg">{{ (profile.display_name or profile.username)[0] | upper }}</div>
+  <div>
+    <h1>@{{ profile.username }}</h1>
+    {% if profile.bio %}<p class="meta">{{ profile.bio }}</p>{% endif %}
+    <ul class="stats">
+      <li><strong>{{ stats.videos }}</strong> videos</li>
+      <li><strong>{{ stats.followers }}</strong> followers</li>
+      <li><strong>{{ stats.following }}</strong> following</li>
+      <li><strong>{{ stats.likes }}</strong> likes</li>
+    </ul>
+  </div>
+
+  {% if current_user and current_user.id != profile.id %}
+    <button class="btn {{ 'btn-ghost' if is_following else 'btn-solid' }} follow-btn"
+            data-username="{{ profile.username }}" data-following="{{ 'true' if is_following else 'false' }}">
+      {{ 'Following' if is_following else 'Follow' }}
+    </button>
+  {% elif current_user and current_user.id == profile.id %}
+    <a class="btn btn-solid" href="{{ url_for('videos.upload') }}">Upload</a>
+  {% endif %}
+</header>
+
+{% if videos %}
+  <div class="grid">
+    {% for v in videos %}
+      <a class="grid-item" href="{{ url_for('videos.watch', video_id=v.id) }}">
+        {% if v.thumb_path %}
+          <img src="{{ url_for('videos.media', filename='thumbs/' ~ v.thumb_path) }}" alt="" loading="lazy">
+        {% else %}
+          <div class="grid-fallback">{{ v.views }} views</div>
+        {% endif %}
+        <span class="grid-views">▶ {{ v.views }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty-inline">No videos yet.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% endblock %}

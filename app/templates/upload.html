@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Upload · Loop{% endblock %}
+{% block content %}
+<div class="panel">
+  <h1>Upload a video</h1>
+  <p class="meta">mp4, webm, mov or m4v. We'll make a thumbnail and a web-friendly copy.</p>
+
+  <form method="post" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <label class="field">
+      <span>Video file</span>
+      <input type="file" name="video" accept="video/mp4,video/webm,video/quicktime,video/x-m4v" required>
+    </label>
+
+    <label class="field">
+      <span>Caption</span>
+      <textarea name="caption" rows="3" maxlength="2200" placeholder="Say something about this clip…"></textarea>
+    </label>
+
+    <button class="btn btn-solid" type="submit">Publish</button>
+  </form>
+</div>
+{% endblock %}
