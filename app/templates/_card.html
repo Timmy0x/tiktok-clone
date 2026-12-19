@@ -5,7 +5,7 @@
          data-id="{{ v.id if v else '' }}"
          data-src="{{ v.url if v else '' }}"
          data-liked="{{ 'true' if v and v.liked else 'false' }}"
-         data-following="{{ 'true' if v and v.following else 'false' }}">
+         data-following="{{ 'true' if v and v.following_author else 'false' }}">
   <video class="card-video" muted loop playsinline preload="none"
          {% if v and v.thumb %}poster="{{ v.thumb }}"{% endif %}
          aria-label="Video{% if v %} by {{ v.author.username }}{% endif %}"></video>

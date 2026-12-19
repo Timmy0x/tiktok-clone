@@ -129,7 +129,7 @@
         video.setAttribute("aria-label", `Video by ${v.author.username}`);
 
         node.querySelector(".author").textContent = `@${v.author.username}`;
-        node.querySelector(".author").href = `/u/${v.author.username}`;
+        node.querySelector(".author").href = `/@${v.author.username}`;
 
         const caption = node.querySelector(".caption");
         if (v.caption) caption.textContent = v.caption;

@@ -10,12 +10,14 @@ bp = Blueprint("feed", __name__)
 
 @bp.route("/")
 def index():
-    return render_template("feed.html", mode="foryou")
+    rows = for_you(8, 0, g.user["id"] if g.user else None)
+    return render_template("feed.html", mode="foryou", videos=[video_json(r) for r in rows])
 
 
 @bp.route("/following")
 def following_page():
-    return render_template("feed.html", mode="following")
+    rows = following(8, 0, g.user["id"] if g.user else None)
+    return render_template("feed.html", mode="following", videos=[video_json(r) for r in rows])
 
 
 @bp.route("/api/feed")
@@ -25,7 +27,10 @@ def api_feed():
         offset = max(0, int(request.args.get("offset", 0)))
     except ValueError:
         offset = 0
-    limit = min(20, max(1, int(request.args.get("limit", 8))))
+    try:
+        limit = min(20, max(1, int(request.args.get("limit", 8))))
+    except ValueError:
+        limit = 8
 
     viewer = g.user["id"] if g.user else None
     if mode == "following":

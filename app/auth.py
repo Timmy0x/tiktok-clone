@@ -27,6 +27,13 @@ def load_logged_in_user():
 def csrf_protect():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return
+    # Answer "log in first" before "bad token": a logged-out client has no
+    # token to send, and a 400 would hide the real reason.
+    if g.user is None:
+        # Guests may still count a view; everything else needs an account.
+        if request.path.startswith("/api/") and not request.path.endswith("/view"):
+            abort(401)
+        return
     expected = session.get("csrf_token")
     sent = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token")
     if not expected or not sent or not secrets.compare_digest(expected, sent):
