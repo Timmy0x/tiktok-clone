@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ video.author.username }} · Loop{% endblock %}
+{% block content %}
+<div class="single">
+  <div class="single-player">
+    <video controls playsinline preload="metadata"
+           {% if video.thumb %}poster="{{ video.thumb }}"{% endif %}>
+      <source src="{{ video.url }}">
+    </video>
+  </div>
+
+  <div class="single-side">
+    <a class="author" href="{{ url_for('users.profile', username=video.author.username) }}">
+      @{{ video.author.username }}
+    </a>
+    {% if video.caption %}<p class="caption">{{ video.caption }}</p>{% endif %}
+    <p class="meta">{{ video.views }} views · {{ video.likes }} likes · {{ video.comments }} comments</p>
+    {% if video.source == 'rss3' and video.source_url %}
+      <p class="meta">Original: <a href="{{ video.source_url }}" rel="noopener nofollow" target="_blank">source</a></p>
+    {% endif %}
+
+    {% if current_user and current_user.id == video.author.id %}
+      <form method="post" action="{{ url_for('videos.delete', video_id=video.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-danger" type="submit">Delete video</button>
+      </form>
+    {% elif current_user %}
+      <form method="post" action="{{ url_for('videos.report', video_id=video.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="reason" value="reported from permalink">
+        <button class="btn btn-ghost" type="submit">Report</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

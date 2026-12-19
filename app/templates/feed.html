@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Following' if mode == 'following' else 'For You' }} · Loop{% endblock %}
+{% block bodyclass %}feed-body{% endblock %}
+{% block mainclass %}feed-main{% endblock %}
+
+{% block content %}
+<div class="feed-tabs">
+  <a href="{{ url_for('feed.index') }}" class="{{ 'on' if mode != 'following' }}">For You</a>
+  <a href="{{ url_for('feed.following_page') }}" class="{{ 'on' if mode == 'following' }}">Following</a>
+</div>
+
+<div id="feed" class="feed" data-mode="{{ mode }}" data-offset="{{ videos | length }}">
+  {% for v in videos %}
+    {% include "_card.html" %}
+  {% endfor %}
+
+  {% if not videos %}
+    <div class="empty">
+      <h2>Nothing here yet</h2>
+      {% if mode == 'following' %}
+        <p>Follow a few people and their videos show up here.</p>
+      {% else %}
+        <p>Be the first — upload a clip.</p>
+      {% endif %}
+      <a class="btn btn-solid" href="{{ url_for('videos.upload') }}">Upload</a>
+    </div>
+  {% endif %}
+</div>
+
+<div id="sentinel" class="sentinel" aria-hidden="true"></div>
+
+<template id="card-template">
+  {% with v = none %}{% include "_card.html" %}{% endwith %}
+</template>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-head">
+    <strong><span id="drawer-count">0</span> comments</strong>
+    <button class="icon" data-close-drawer aria-label="Close comments">✕</button>
+  </div>
+  <ul id="comment-list" class="comment-list"></ul>
+  <form id="comment-form" class="comment-form">
+    <input name="body" maxlength="500" placeholder="Add a comment…" autocomplete="off" required>
+    <button class="btn btn-solid" type="submit">Post</button>
+  </form>
+</div>
+<div id="scrim" class="scrim" hidden data-close-drawer></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/feed.js') }}" defer></script>
+{% endblock %}

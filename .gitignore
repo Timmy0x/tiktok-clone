@@ -1,0 +1,23 @@
+# secrets
+.env
+*.env
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# app data
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/uploads/
+data/tmp/
+
+# os
+.DS_Store
+Thumbs.db
