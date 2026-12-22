@@ -11,6 +11,26 @@ class MediaError(Exception):
     pass
 
 
+def check_limits(info: dict, path: Path) -> None:
+    """Reject clips that are too long or too big, and delete the file."""
+    max_seconds = current_app.config.get("MAX_VIDEO_SECONDS", 180)
+    max_mb = current_app.config.get("MAX_VIDEO_MB", 100)
+
+    duration = info.get("duration") or 0
+    if duration > max_seconds:
+        path.unlink(missing_ok=True)
+        raise MediaError(
+            f"That clip is {duration:.0f}s long. Keep it under {max_seconds}s."
+        )
+
+    size_mb = path.stat().st_size / (1024 * 1024)
+    if size_mb > max_mb:
+        path.unlink(missing_ok=True)
+        raise MediaError(
+            f"That clip is {size_mb:.0f} MB. Keep it under {max_mb} MB."
+        )
+
+
 def allowed(filename: str) -> bool:
     ext = Path(filename).suffix.lower().lstrip(".")
     return ext in current_app.config["ALLOWED_VIDEO_EXT"]
@@ -101,6 +121,7 @@ def save_upload(file_storage) -> dict:
 
     final = transcode(dest)
     info = probe(final)
+    check_limits(info, final)
     thumb = thumbnail(final, upload_dir / "thumbs")
 
     return {

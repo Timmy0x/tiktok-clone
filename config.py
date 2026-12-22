@@ -21,6 +21,8 @@ class Config:
     UPLOAD_DIR = os.environ.get("UPLOAD_DIR", str(BASE_DIR / "data" / "uploads"))
 
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_UPLOAD_MB", "200")) * 1024 * 1024
+    MAX_VIDEO_MB = int(os.environ.get("MAX_VIDEO_MB", "100"))
+    MAX_VIDEO_SECONDS = int(os.environ.get("MAX_VIDEO_SECONDS", "180"))
     ALLOWED_VIDEO_EXT = {"mp4", "webm", "mov", "m4v"}
 
     SESSION_COOKIE_HTTPONLY = True
