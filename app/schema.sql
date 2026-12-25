@@ -70,9 +70,22 @@ CREATE TABLE IF NOT EXISTS reports (
     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS notifications (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    actor_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind       TEXT NOT NULL,
+    video_id   INTEGER REFERENCES videos(id) ON DELETE CASCADE,
+    comment_id INTEGER REFERENCES comments(id) ON DELETE CASCADE,
+    actor_username TEXT,
+    read_at    TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_videos_live   ON videos(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_videos_user   ON videos(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_comments_vid  ON comments(video_id, status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_likes_vid     ON likes(video_id);
 CREATE INDEX IF NOT EXISTS idx_follows_ee    ON follows(followee_id);
 CREATE INDEX IF NOT EXISTS idx_reports_open  ON reports(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifs_user   ON notifications(user_id, read_at, created_at DESC);

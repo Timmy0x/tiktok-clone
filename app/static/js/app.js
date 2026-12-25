@@ -48,6 +48,39 @@
     });
   });
 
+  /* notifications: mark one read on click, or all at once */
+  const dot = document.getElementById("notif-dot");
+
+  function setUnread(n) {
+    if (!dot) return;
+    dot.textContent = String(n);
+    dot.hidden = n <= 0;
+  }
+
+  document.querySelectorAll(".notif[data-notif-id]").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (!link.classList.contains("unread")) return;
+      link.classList.remove("unread");
+      api("/api/notifications/read", {
+        method: "POST",
+        body: JSON.stringify({ id: Number(link.dataset.notifId) }),
+      }).then((d) => setUnread(d.unread)).catch(() => {});
+    });
+  });
+
+  document.getElementById("mark-all")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const data = await api("/api/notifications/read", { method: "POST", body: "{}" });
+      setUnread(data.unread);
+      document.querySelectorAll(".notif.unread").forEach((el) => el.classList.remove("unread"));
+      button.remove();
+    } catch {
+      button.disabled = false;
+    }
+  });
+
   /* stop double-submits on upload */
   const upload = document.querySelector('form[enctype="multipart/form-data"]');
   upload?.addEventListener("submit", () => {

@@ -19,6 +19,9 @@
 
     <nav class="nav">
       {% if current_user %}
+        <a class="bell" href="{{ url_for('notifications.page') }}" aria-label="Notifications">
+          🔔<span class="dot" id="notif-dot"{% if not unread_notifications %} hidden{% endif %}>{{ unread_notifications }}</span>
+        </a>
         <a class="btn btn-ghost" href="{{ url_for('videos.upload') }}">Upload</a>
         <a class="avatar" href="{{ url_for('users.profile', username=current_user.username) }}"
            title="{{ current_user.username }}">

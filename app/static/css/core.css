@@ -288,6 +288,16 @@ h2 { font-size: 1.15rem; }
 .empty h2 { color: var(--ink); }
 .sentinel { height: 1px; }
 
+.card-skeleton { background: var(--bg-soft); }
+.skeleton-block {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(100deg, var(--bg-soft) 30%, var(--bg-lift) 50%, var(--bg-soft) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
 /* ---------- comment drawer ---------- */
 
 .scrim { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .5); }
@@ -523,6 +533,33 @@ h2 { font-size: 1.15rem; }
 .table small { display: block; color: var(--ink-dim); font-size: .75rem; }
 .table .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .table .actions form { margin: 0; }
+
+/* ---------- notifications ---------- */
+
+.bell { position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line);
+  color: var(--ink); font-size: 1.05rem; }
+.bell:hover { text-decoration: none; background: var(--bg-lift); }
+.bell .dot { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font-size: .62rem; font-weight: 700; line-height: 16px; text-align: center; }
+.bell .dot[hidden] { display: none; }
+
+.notif-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-width: 640px; }
+.notif { display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border-radius: var(--radius); border: 1px solid transparent; }
+.notif:hover { text-decoration: none; background: var(--bg-soft); }
+.notif.unread { background: var(--bg-soft); border-color: var(--line); }
+.notif.unread::before { content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); flex: none; }
+.notif-body { flex: 1; min-width: 0; }
+.notif-body strong { font-weight: 700; }
+.notif-body small { display: block; color: var(--ink-dim); font-size: .8rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notif-thumb { width: 42px; height: 56px; border-radius: 6px; object-fit: cover; background: var(--bg-lift); flex: none; }
+.notif-time { color: var(--ink-faint); font-size: .75rem; flex: none; }
+.notif-head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  max-width: 640px; margin-bottom: 14px; }
 
 /* ---------- motion ---------- */
 

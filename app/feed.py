@@ -1,8 +1,11 @@
 """The feed: server-rendered shell plus a JSON endpoint the client pages through."""
+import secrets
+
 from flask import (Blueprint, g, jsonify, render_template, request, session)
 
-from .db import execute, query
+from .db import execute, get_db, query
 from .ranking import by_id, following, for_you
+from .notifications import notify
 from .serializers import video_json
 
 bp = Blueprint("feed", __name__)
@@ -57,6 +60,9 @@ def like(video_id):
             return jsonify(error="Video not found."), 404
         execute("INSERT INTO likes (user_id, video_id) VALUES (?, ?)", (g.user["id"], video_id))
         liked = True
+        author = query("SELECT user_id FROM videos WHERE id = ?", (video_id,), one=True)
+        if author:
+            notify(author["user_id"], g.user["id"], "like", video_id=video_id)
 
     count = query("SELECT COUNT(*) AS n FROM likes WHERE video_id = ?", (video_id,), one=True)["n"]
     return jsonify(liked=liked, likes=count)
@@ -64,18 +70,33 @@ def like(video_id):
 
 @bp.post("/api/videos/<int:video_id>/view")
 def view(video_id):
-    """Count a view once per session per video."""
-    seen = session.get("seen") or []
-    if video_id in seen:
-        return jsonify(counted=False)
+    """Count a view once per viewer per video.
+
+    The views table is the source of truth, so a reload, a second tab or a
+    dropped session cookie can't inflate the count.
+    """
     if not query("SELECT 1 FROM videos WHERE id = ? AND status = 'live'", (video_id,), one=True):
         return jsonify(error="Video not found."), 404
 
-    execute("INSERT OR IGNORE INTO views (video_id, viewer_key) VALUES (?, ?)",
-            (video_id, session.get("csrf_token", "anon")))
+    if g.user:
+        viewer_key = f"user:{g.user['id']}"
+    else:
+        if "viewer_key" not in session:
+            session["viewer_key"] = secrets.token_urlsafe(12)
+        viewer_key = f"guest:{session['viewer_key']}"
+
+    db = get_db()
+    cur = db.execute(
+        "INSERT OR IGNORE INTO views (video_id, viewer_key) VALUES (?, ?)",
+        (video_id, viewer_key),
+    )
+    inserted = cur.rowcount
+    db.commit()
+    cur.close()
+    if not inserted:
+        return jsonify(counted=False)
+
     execute("UPDATE videos SET views = views + 1 WHERE id = ?", (video_id,))
-    seen.append(video_id)
-    session["seen"] = seen[-500:]
     return jsonify(counted=True)
 
 
@@ -107,6 +128,9 @@ def add_comment(video_id):
 
     cid = execute("INSERT INTO comments (video_id, user_id, body) VALUES (?, ?, ?)",
                   (video_id, g.user["id"], body))
+    author = query("SELECT user_id FROM videos WHERE id = ?", (video_id,), one=True)
+    if author:
+        notify(author["user_id"], g.user["id"], "comment", video_id=video_id, comment_id=cid)
     row = query(
         """SELECT c.id, c.body, c.created_at, u.username, u.display_name, u.avatar_url
            FROM comments c JOIN users u ON u.id = c.user_id WHERE c.id = ?""",
