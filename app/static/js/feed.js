@@ -112,6 +112,7 @@
   async function loadMore() {
     if (state.loading || state.done) return;
     state.loading = true;
+    showSkeleton(true);
     try {
       const data = await api(
         `/api/feed?mode=${encodeURIComponent(state.mode)}&offset=${state.offset}&limit=8`
@@ -158,7 +159,20 @@
       state.done = true;
     } finally {
       state.loading = false;
+      showSkeleton(false);
     }
+  }
+
+  /* Prefetch the next page when the last card comes into view, and keep a
+     skeleton card in the list while it loads so the snap doesn't jump. */
+  const skeleton = document.createElement("div");
+  skeleton.className = "card card-skeleton";
+  skeleton.setAttribute("aria-hidden", "true");
+  skeleton.innerHTML = '<div class="skeleton-block"></div>';
+
+  function showSkeleton(on) {
+    if (on) feed.insertBefore(skeleton, sentinel);
+    else skeleton.remove();
   }
 
   if (sentinel && "IntersectionObserver" in window) {
@@ -166,6 +180,14 @@
       if (entries.some((e) => e.isIntersecting)) loadMore();
     }, { root: feed, rootMargin: "600px" }).observe(sentinel);
   }
+
+  /* also trigger when the second-to-last card is active, so the next page
+     is usually ready before the user reaches the end */
+  feed.addEventListener("scroll", () => {
+    if (state.loading || state.done) return;
+    const cards = feed.querySelectorAll(".card:not(.card-skeleton)");
+    if (cards.length && cards[cards.length - 1].dataset.id === state.activeId) loadMore();
+  }, { passive: true });
 
   /* ---------- actions ---------- */
 

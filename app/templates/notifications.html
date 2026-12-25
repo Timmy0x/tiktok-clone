@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Notifications · Loop{% endblock %}
+{% block content %}
+<div class="notif-head">
+  <h1 class="page-title" style="margin:0">Notifications</h1>
+  {% if unread %}
+    <button class="btn btn-ghost btn-small" id="mark-all" type="button">Mark all read</button>
+  {% endif %}
+</div>
+
+{% if notifications %}
+  <ul class="notif-list">
+    {% for n in notifications %}
+      {% set href = url_for('videos.watch', video_id=n.video_id) if n.video_id else url_for('users.profile', username=n.actor.username) %}
+      <li>
+        <a class="notif{{ ' unread' if not n.read }}" href="{{ href }}" data-notif-id="{{ n.id }}">
+          <div class="avatar">{{ (n.actor.display_name or n.actor.username)[0] | upper }}</div>
+          <div class="notif-body">
+            <strong>@{{ n.actor.username }}</strong>
+            {% if n.kind == 'like' %} liked your video
+            {% elif n.kind == 'comment' %} commented: “{{ n.comment or '' }}”
+            {% elif n.kind == 'follow' %} started following you
+            {% else %} interacted with you
+            {% endif %}
+            {% if n.video_caption %}<small>{{ n.video_caption }}</small>{% endif %}
+          </div>
+          {% if n.video_thumb %}
+            <img class="notif-thumb" src="{{ url_for('videos.media', filename='thumbs/' ~ n.video_thumb) }}" alt="">
+          {% endif %}
+          <span class="notif-time">{{ n.created_at[:16] }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty-inline">No notifications yet. Likes, comments and new followers show up here.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% endblock %}

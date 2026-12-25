@@ -99,6 +99,19 @@ def save_upload(file_storage) -> dict:
         dest.unlink(missing_ok=True)
         raise MediaError("That file was empty.")
 
+    max_mb = current_app.config.get("MAX_VIDEO_MB", 200)
+    if max_mb and dest.stat().st_size > max_mb * 1024 * 1024:
+        dest.unlink(missing_ok=True)
+        raise MediaError(f"That file is over the {max_mb} MB limit.")
+
+    # Check length before transcoding so an hour-long clip is rejected cheaply.
+    max_seconds = current_app.config.get("MAX_VIDEO_SECONDS", 180)
+    if max_seconds:
+        length = probe(dest)["duration"]
+        if length > max_seconds:
+            dest.unlink(missing_ok=True)
+            raise MediaError(f"Videos can be at most {max_seconds} seconds long.")
+
     final = transcode(dest)
     info = probe(final)
     thumb = thumbnail(final, upload_dir / "thumbs")

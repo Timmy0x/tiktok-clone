@@ -4,6 +4,7 @@ from flask import (Blueprint, abort, g, jsonify, redirect, render_template,
 
 from .auth import login_required
 from .db import execute, query
+from .notifications import notify
 from .ranking import by_user
 
 bp = Blueprint("users", __name__)
@@ -58,6 +59,7 @@ def follow(username):
         execute("INSERT INTO follows (follower_id, followee_id) VALUES (?, ?)",
                 (g.user["id"], target["id"]))
         following = True
+        notify(target["id"], g.user["id"], "follow")
 
     count = query("SELECT COUNT(*) AS n FROM follows WHERE followee_id = ?",
                   (target["id"],), one=True)["n"]

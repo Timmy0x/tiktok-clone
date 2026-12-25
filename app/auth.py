@@ -91,6 +91,7 @@ def register():
             )
             session.clear()
             session["user_id"] = uid
+            session["username"] = username
             session["csrf_token"] = secrets.token_urlsafe(32)
             return redirect(url_for("feed.index"))
 
@@ -115,6 +116,7 @@ def login():
             nxt = request.args.get("next", "")
             session.clear()
             session["user_id"] = user["id"]
+            session["username"] = user["username"]
             session["csrf_token"] = secrets.token_urlsafe(32)
             if nxt.startswith("/") and not nxt.startswith("//"):
                 return redirect(nxt)

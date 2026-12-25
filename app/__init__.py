@@ -15,7 +15,7 @@ def create_app(config_object=None) -> Flask:
     Path(app.config["UPLOAD_DIR"]).mkdir(parents=True, exist_ok=True)
     db.init_app(app)
 
-    from . import auth, feed, videos, users, search, admin, ingest
+    from . import auth, feed, videos, users, search, admin, ingest, notifications
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(feed.bp)
@@ -23,13 +23,20 @@ def create_app(config_object=None) -> Flask:
     app.register_blueprint(users.bp)
     app.register_blueprint(search.bp)
     app.register_blueprint(admin.bp)
+    app.register_blueprint(notifications.bp)
     ingest.init_app(app)
 
     @app.context_processor
     def inject_globals():
+        user = g.get("user")
+        unread = 0
+        if user is not None:
+            from .notifications import unread_count
+            unread = unread_count(user["id"])
         return {
-            "current_user": g.get("user"),
+            "current_user": user,
             "csrf_token": session.get("csrf_token", ""),
+            "unread_notifications": unread,
         }
 
     @app.errorhandler(400)
